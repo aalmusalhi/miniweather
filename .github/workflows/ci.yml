@@ -15,22 +15,22 @@ jobs:
       matrix:
         python-version: ["3.12", "3.13"]
 
-  steps:
+    steps:
 
-    - name: checkout code
-      uses: actions/checkout@v7
+      - name: checkout code
+        uses: actions/checkout@v7
 
-    - name: install uv
-      uses: astral-sh/setup-uv@v10
-      with:
-        python-version: ${{ matrix.python-version }}
-        enable-cache: true
+      - name: install uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
 
-    - name: install dependencies
-      run: uv sync --locked
+      - name: install dependencies
+        run: uv sync --locked
 
-    - name: lint
-      run: uv run ruff check
+      - name: lint
+        run: uv run ruff check
 
-    - name: test
-      run: uv run pytest
+      - name: test
+        run: uv run pytest
