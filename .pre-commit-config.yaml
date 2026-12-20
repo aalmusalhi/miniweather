@@ -1,5 +1,5 @@
 # check: only reports issues
-# figer: enacts changes to the files
+# fixer: enacts changes to the files
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
