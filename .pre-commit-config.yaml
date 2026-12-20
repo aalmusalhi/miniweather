@@ -1,0 +1,16 @@
+# check: only reports issues
+# figer: enacts changes to the files
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace # removes spaces at end of lines
+      - id: end-of-file-fixer # makes every file end with exactly one newline
+      - id: check-yaml # fails if any .yaml/.yml file structures are incorrect
+      - id: check-added-large-files # blocks large files (> 500 KB)
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
