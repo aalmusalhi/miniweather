@@ -1,0 +1,30 @@
+defaults:
+- data: zarr
+- dataloader: native_grid
+- diagnostics: evaluation
+- system: example
+- graph: multi_scale
+- model: transformer
+- task: forecaster
+- training: single
+- _self_
+
+config_validation: True
+data:
+   resolution: o48
+
+diagnostics:
+  log:
+    mlflow:
+      enabled: True
+      offline: True
+      tracking_uri: null
+
+system:
+   hardware:
+      num_gpus_per_node: 1
+   input:
+      dataset: /vol/data/era5-o48-2020-2021-6h-v1.zip
+      graph: graph_o48.pt
+   output:
+      root: /vol/output
