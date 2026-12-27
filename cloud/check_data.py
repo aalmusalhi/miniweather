@@ -13,11 +13,11 @@ image = modal.Image.debian_slim(python_version="3.12").uv_pip_install(
 app = modal.App("example-data-loading", image=image)
 
 
-@app.function(volumes={"/data": volume}, timeout=300)
+@app.function(volumes={"/vol": volume}, timeout=300)
 def check_data():
     from anemoi.datasets import open_dataset
 
-    ds = open_dataset("/data/data/era5-o48-2020-2021-6h-v1.zip")
+    ds = open_dataset("/vol/data/era5-o48-2020-2021-6h-v1.zip")
     print(ds.shape)
 
 
