@@ -38,8 +38,8 @@ dataloader:
     training: 1
     validation: 1
   limit_batches:
-    training: 100
-    validation: 20
+    training: null
+    validation: null
   training:
     datasets:
       data:
@@ -59,8 +59,11 @@ dataloader:
 model:
   num_channels: 128
   processor:
-    attention_implementation: scaled_dot_product_attention
+    attention_implementation: triton_attention
+    num_heads: 8 # 128 channels / 8 heads = 16 per head, the smallest triton accepts
     rotary_embeddings: null
 
 training:
-  max_epochs: 2
+  max_epochs: 10
+  max_steps: 14620
+  seed: 42

@@ -14,13 +14,21 @@ image = (
             "anemoi-graphs[tri]==0.10.0",
         ]
     )
-    .env({"MLFLOW_ALLOW_FILE_STORE": "true", "HYDRA_FULL_ERROR": "1"})
+    .env(
+        {
+            "MLFLOW_ALLOW_FILE_STORE": "true",
+            "HYDRA_FULL_ERROR": "1",
+            # Makes Anemoi use one fixed Triton setting. Without it, every run
+            # spends several minutes trying 128 settings for each attention kernel.
+            "PYTEST_VERSION": "1",
+        }
+    )
     .add_local_dir("configs", remote_path="/configs")
 )
 app = modal.App("miniweather-train", image=image)
 
 
-@app.function(volumes={"/vol": volume}, timeout=300)
+@app.function(volumes={"/vol": volume}, timeout=1200)
 def validate_config():
     subprocess.run(
         [
@@ -36,7 +44,7 @@ def validate_config():
     )
 
 
-@app.function(volumes={"/vol": volume}, timeout=1200, gpu="T4")
+@app.function(volumes={"/vol": volume}, timeout=5400, gpu="A10", cpu=4)
 def train():
     subprocess.run(
         [
@@ -53,4 +61,4 @@ def train():
 @app.local_entrypoint()
 def main():
     validate_config.remote()
-    train.remote()
+    train.spawn()
