@@ -1,0 +1,11 @@
+checkpoint: /vol/output/checkpoint/a09a30a7f7c84568930be627379bbe69/inference-last.ckpt
+
+lead_time: 120
+
+date: "2021-07-01T00:00:00"
+
+input:
+  dataset: /vol/data/era5-o48-2020-2021-6h-v1.zip
+
+output:
+  netcdf: /vol/output/forecast.nc
