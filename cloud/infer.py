@@ -16,8 +16,6 @@ image = (
     )
     .env(
         {
-            "MLFLOW_ALLOW_FILE_STORE": "true",
-            "HYDRA_FULL_ERROR": "1",
             "PYTEST_VERSION": "1",
         }
     )
@@ -26,19 +24,31 @@ image = (
 app = modal.App("miniweather-infer", image=image)
 
 
-@app.function(volumes={"/vol": volume}, timeout=1200, gpu="A10", cpu=4)
+@app.function(volumes={"/vol": volume}, timeout=7200, gpu="A10", cpu=4)
 def forecast():
-    subprocess.run(
-        [
-            "anemoi-inference",
-            "run",
-            "forecast_o48.yaml",
-        ],
-        check=True,
-        cwd="/configs",
-    )
+    """
+    TEMP:
+    """
+
+    import pandas as pd
+
+    dates = pd.date_range("2021-08-08", "2021-12-26", freq="60h")
+    for date in dates:
+        print(date.isoformat())
+
+        subprocess.run(
+            [
+                "anemoi-inference",
+                "run",
+                "forecast_o48.yaml",
+                "date=" + date.isoformat(),
+                f"output.netcdf.path=/vol/output/forecast_{date.date().isoformat()}.nc",
+            ],
+            check=True,
+            cwd="/configs",
+        )
 
 
 @app.local_entrypoint()
 def main():
-    forecast.remote()
+    forecast.spawn()
