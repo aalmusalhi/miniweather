@@ -27,7 +27,10 @@ app = modal.App("miniweather-infer", image=image)
 @app.function(volumes={"/vol": volume}, timeout=7200, gpu="A10", cpu=4)
 def forecast():
     """
-    TEMP:
+    Runs the trained model on a test set of dates spaced apart by 60 hours each.
+    The config file specifies that the forecast is then fed back into the
+    model up to 20 times in order to study how the prediction diverges
+    with longer lead times.
     """
 
     import pandas as pd
