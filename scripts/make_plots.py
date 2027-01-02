@@ -1,13 +1,22 @@
 """
 Makes a summary figure that compares model outcomes with
-baselines, evaluated for the test set.
+baselines, evaluated for the test set. Also makes a map plot
+that shows the average deviation in temperature across forecasts.
 """
 
+from glob import glob
+
+import cartopy.crs as ccrs
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
+import xarray as xr
+from anemoi.datasets import open_dataset
+
+from miniweather.data import make_array
 
 
-def main():
+def make_summary_plots():
 
     df = pd.read_csv("results/model_o48.csv")
     _, axs = plt.subplots(2, 3, figsize=(12, 6), sharex=True)
@@ -42,5 +51,46 @@ def main():
     plt.close()
 
 
+def make_map_plot():
+
+    path = "data/era5-o48-2020-2021-6h-v1.zip"
+    ds_2021 = open_dataset(path, start="2021-08-08", end="2021-12-31")
+    truth_all = make_array(ds_2021, "2t")
+
+    k = 12  # 12 steps of 6 hours = 3 days
+    errors = []
+    for file in sorted(glob("data/forecasts/*.nc")):
+        forecast = xr.open_dataset(file)
+        truth = truth_all.sel(time=forecast.time)
+        errors.append(forecast["2t"].values[k] - truth.values[k])
+    mean_error = np.mean(errors, axis=0)  # one value per grid point
+
+    _, ax = plt.subplots(figsize=(10, 6), subplot_kw={"projection": ccrs.PlateCarree()})
+    p = ax.scatter(
+        truth_all.lon,
+        truth_all.lat,
+        c=mean_error,
+        s=8,
+        linewidths=0,
+        vmin=-2,
+        vmax=2,
+        cmap="RdBu_r",
+        transform=ccrs.PlateCarree(),
+    )
+    ax.coastlines()
+    ax.set_title("Mean 2m temperature error at 3 days (forecast - truth)")
+    plt.colorbar(
+        p,
+        label="Error [K]",
+        orientation="horizontal",
+        extend="both",
+        shrink=0.7,
+        pad=0.05,
+    )
+    plt.savefig("results/error_map.png", dpi=100, bbox_inches="tight")
+    plt.close()
+
+
 if __name__ == "__main__":
-    main()
+    make_summary_plots()
+    make_map_plot()

@@ -1,7 +1,8 @@
 [project]
 name = "miniweather"
 version = "0.1.0"
-description = "TEMP: weather prediction package"
+description = "basic weather prediction package"
+license = "MIT"
 readme = "README.md"
 authors = [
     { name = "aalmusalhi", email = "almusalhi.ayham@gmail.com" }
